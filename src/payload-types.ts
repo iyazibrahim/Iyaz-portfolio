@@ -251,7 +251,14 @@ export interface Project {
       }[]
     | null;
   architectureNotes?: string | null;
+  /**
+   * Preset chip diagram. Hidden on the project page when a Mermaid diagram is set.
+   */
   diagramType?: ('none' | 'devops' | 'monitoring' | 'multisite' | 'zabbix') | null;
+  /**
+   * Mermaid source rendered on the project page. Replaces the preset chip diagram. A gallery image whose file name or alt text contains "mermaid" is hidden once this is set.
+   */
+  mermaid?: string | null;
   coverImage?: (number | null) | Media;
   gallery?:
     | {
@@ -602,6 +609,7 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   architectureNotes?: T;
   diagramType?: T;
+  mermaid?: T;
   coverImage?: T;
   gallery?:
     | T

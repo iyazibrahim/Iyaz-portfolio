@@ -8,8 +8,15 @@ type MermaidDiagramProps = {
   chart: string
 }
 
+function normalizeChart(chart: string) {
+  const trimmed = chart.trim()
+  const fenced = trimmed.match(/^```(?:mermaid)?\s*\n?([\s\S]*?)```$/i)
+  return (fenced ? fenced[1] : trimmed).trim()
+}
+
 export function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const { theme } = useTheme()
+  const source = normalizeChart(chart)
   const diagramId = `mermaid-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const [svg, setSvg] = useState('')
   const [error, setError] = useState('')
@@ -28,7 +35,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
           theme: isDark ? 'dark' : 'neutral',
           fontFamily: 'Plus Jakarta Sans, sans-serif',
         })
-        const { svg: nextSvg } = await mermaid.render(diagramId, chart)
+        const { svg: nextSvg } = await mermaid.render(diagramId, source)
         if (!cancelled) {
           setSvg(nextSvg)
           setError('')
@@ -46,14 +53,14 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
     return () => {
       cancelled = true
     }
-  }, [chart, diagramId, theme])
+  }, [source, diagramId, theme])
 
   if (error) {
     return (
       <figure className="blog-code">
         <figcaption>Mermaid</figcaption>
         <pre>
-          <code>{chart}</code>
+          <code>{source}</code>
         </pre>
         <p className="blog-mermaid-error">{error}</p>
       </figure>
@@ -65,7 +72,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
       <figure className="blog-code" aria-busy="true">
         <figcaption>Diagram</figcaption>
         <pre>
-          <code>{chart}</code>
+          <code>{source}</code>
         </pre>
       </figure>
     )

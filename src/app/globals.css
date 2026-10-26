@@ -570,7 +570,8 @@ h4 {
   margin-top: 0.75rem;
 }
 
-.blog-prose .blog-code {
+.blog-prose .blog-code,
+.project-diagram .blog-code {
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -578,7 +579,8 @@ h4 {
   background: color-mix(in srgb, var(--color-surface) 88%, var(--color-fg));
 }
 
-.blog-prose .blog-code figcaption {
+.blog-prose .blog-code figcaption,
+.project-diagram .blog-code figcaption {
   padding: 0.55rem 1rem;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-muted);
@@ -588,7 +590,8 @@ h4 {
   text-transform: uppercase;
 }
 
-.blog-prose .blog-code pre {
+.blog-prose .blog-code pre,
+.project-diagram .blog-code pre {
   margin: 0;
   border: none;
   border-radius: 0;
@@ -598,12 +601,14 @@ h4 {
   line-height: 1.65;
 }
 
-.blog-prose .blog-code code {
+.blog-prose .blog-code code,
+.project-diagram .blog-code code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre;
 }
 
-.blog-prose .blog-mermaid {
+.blog-prose .blog-mermaid,
+.project-diagram .blog-mermaid {
   margin: 0;
   overflow-x: auto;
   border: 1px solid var(--color-border);
@@ -612,14 +617,16 @@ h4 {
   padding: 1.25rem 1rem;
 }
 
-.blog-prose .blog-mermaid svg {
+.blog-prose .blog-mermaid svg,
+.project-diagram .blog-mermaid svg {
   display: block;
   max-width: 100%;
   height: auto;
   margin: 0 auto;
 }
 
-.blog-prose .blog-mermaid-error {
+.blog-prose .blog-mermaid-error,
+.project-diagram .blog-mermaid-error {
   margin: 0;
   padding: 0 1.1rem 1rem;
   color: var(--color-muted);

@@ -403,6 +403,34 @@ export const seedData = {
       summary: 'Real-time machine monitoring — Laravel, Python, MQTT at Schott Glass.',
       longDescription:
         'MQTT pipeline to collect, store, and display machine data. Deployed on Windows Server with IIS.',
+      mermaid: `flowchart TD
+  subgraph machines["Factory machines"]
+    direction LR
+    subgraph kp["Production KP"]
+      cnc["CNC / laser / press / robots"]
+    end
+    subgraph km["Metrology KM"]
+      cmm["CMM / optical / surface"]
+    end
+  end
+  collectors["Python collectors<br/>machine agents"]
+  messages["MQTT messages"]
+  collectors ~~~ messages
+  broker["MQTT broker<br/>Mosquitto"]
+  bridge["MQTT bridge<br/>Node.js"]
+  api["Laravel API<br/>PHP 8.2+"]
+  db["MySQL<br/>central storage"]
+  ws["WebSocket server<br/>Socket.IO"]
+  ui["React frontend<br/>Inertia.js SSR"]
+  kp --> collectors
+  km --> messages
+  collectors --> broker
+  messages --> broker
+  broker --> bridge
+  bridge --> api
+  api --> db
+  db --> ws
+  ws --> ui`,
       technologies: [
         { name: 'Laravel' },
         { name: 'Python' },

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 
 import { ArchitectureDiagram } from '@/components/ArchitectureDiagram'
+import { MermaidDiagram } from '@/components/blog/MermaidDiagram'
 import { Footer } from '@/components/Footer'
 import { Navbar } from '@/components/Navbar'
 import {
@@ -19,6 +20,16 @@ export const dynamic = 'force-dynamic'
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>
+}
+
+function ProjectMermaid({ chart }: { chart?: string | null }) {
+  if (!chart?.trim()) return null
+
+  return (
+    <div className="project-diagram mt-8">
+      <MermaidDiagram chart={chart} />
+    </div>
+  )
 }
 
 function getResumeUrl(resumePdf: unknown): string | null {
@@ -57,7 +68,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const resumeUrl = getResumeUrl(siteSettings.resumePdf)
   const coverImageUrl = getCoverImageUrl(project.coverImage)
-  const gallery = getGalleryUrls(project.gallery)
+  const gallery = getGalleryUrls(project.gallery).filter((item) => {
+    if (!project.mermaid?.trim()) return true
+    return !/mermaid/i.test(`${item.url} ${item.alt}`)
+  })
   const isBuild = isBuildProject(project)
   const backHref = isBuild ? '/#built' : '/#delivered'
   const backLabel = isBuild ? "Things I've built" : "Infrastructure I've delivered"
@@ -114,6 +128,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   />
                 </div>
               ) : null}
+
+              <ProjectMermaid chart={project.mermaid} />
 
               {gallery.length > 0 ? (
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -188,7 +204,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 <p className="mt-8 text-sm leading-7 text-muted">{project.architectureNotes}</p>
               ) : null}
 
-              <ArchitectureDiagram type={project.diagramType || 'none'} />
+              {project.mermaid?.trim() ? (
+                <ProjectMermaid chart={project.mermaid} />
+              ) : (
+                <ArchitectureDiagram type={project.diagramType || 'none'} />
+              )}
             </>
           )}
 

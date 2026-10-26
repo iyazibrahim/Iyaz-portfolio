@@ -129,6 +129,16 @@ export const Projects: CollectionConfig = {
       defaultValue: 'none',
       admin: {
         condition: isDelivery,
+        description: 'Preset chip diagram. Hidden on the project page when a Mermaid diagram is set.',
+      },
+    },
+    {
+      name: 'mermaid',
+      type: 'textarea',
+      label: 'Diagram (Mermaid)',
+      admin: {
+        description:
+          'Mermaid source rendered on the project page. Replaces the preset chip diagram. A gallery image whose file name or alt text contains "mermaid" is hidden once this is set.',
       },
     },
     {

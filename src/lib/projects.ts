@@ -24,6 +24,7 @@ export type ProjectListItem = {
   technologies?: { name: string; id?: string | null }[] | null
   architectureNotes?: string | null
   diagramType?: 'none' | 'devops' | 'monitoring' | 'multisite' | 'zabbix' | null
+  mermaid?: string | null
   coverImage?: ProjectMedia | string | number | null
   gallery?: { image?: ProjectMedia | number | null; id?: string | null }[] | null
   featured?: boolean | null
