@@ -7,7 +7,10 @@ export const ContactSubmissions: CollectionConfig = {
     defaultColumns: ['name', 'company', 'email', 'createdAt'],
   },
   access: {
-    create: () => true,
+    // Public writes go through /api/contact, which uses the local API.
+    // Leaving create open here also exposes POST /api/contact-submissions,
+    // which skips the honeypot, length checks, and rate limit.
+    create: ({ req }) => Boolean(req.user),
     read: ({ req }) => Boolean(req.user),
     update: () => false,
     delete: ({ req }) => Boolean(req.user),
@@ -17,10 +20,12 @@ export const ContactSubmissions: CollectionConfig = {
       name: 'name',
       type: 'text',
       required: true,
+      maxLength: 120,
     },
     {
       name: 'company',
       type: 'text',
+      maxLength: 160,
     },
     {
       name: 'email',
@@ -31,11 +36,13 @@ export const ContactSubmissions: CollectionConfig = {
       name: 'roleOpportunity',
       type: 'text',
       label: 'Role or opportunity',
+      maxLength: 160,
     },
     {
       name: 'message',
       type: 'textarea',
       required: true,
+      maxLength: 4000,
     },
   ],
 }

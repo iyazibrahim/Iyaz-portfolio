@@ -1,3 +1,5 @@
+import { jsonLdScript } from '@/lib/json-ld'
+
 type BlogPostingJsonLdProps = {
   title: string
   description: string
@@ -33,7 +35,7 @@ export function BlogPostingJsonLd({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(schema) }}
     />
   )
 }

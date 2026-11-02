@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-/** 30 days. Default Payload JWT/cookie lifetime is 2 hours. */
-const TOKEN_EXPIRATION_SECONDS = 60 * 60 * 24 * 30
+/** 12 hours. Payload's default is 2 hours; a month-long admin cookie is too long if it is stolen. */
+const TOKEN_EXPIRATION_SECONDS = 60 * 60 * 12
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -10,6 +10,13 @@ export const Users: CollectionConfig = {
   },
   auth: {
     tokenExpiration: TOKEN_EXPIRATION_SECONDS,
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
+    removeTokenFromResponses: true,
+    cookies: {
+      sameSite: 'Lax',
+      secure: process.env.NODE_ENV === 'production',
+    },
   },
   fields: [],
 }

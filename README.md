@@ -24,7 +24,7 @@ cp .env.example .env
 docker compose up postgres -d
 ```
 
-Use `127.0.0.1:5433` in `DATABASE_URI` (not `localhost`) on Windows Docker to avoid connection resets.
+Use `127.0.0.1:5433` in `DATABASE_URI` (not `localhost`) on Windows Docker to avoid connection resets. A database volume that already exists keeps the password it was created with. Set `POSTGRES_PASSWORD` to that same value.
 
 3. Install dependencies:
 
@@ -47,10 +47,7 @@ npm run dev
 - Public site: `http://localhost:3000`
 - Admin: `http://localhost:3000/admin`
 
-Default admin (change after first login):
-
-- Email: value of `ADMIN_EMAIL` in `.env`
-- Password: value of `ADMIN_PASSWORD` in `.env`
+The first admin is created only when both `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set. Seed does not invent a password. Postgres is published on `127.0.0.1:5433` only.
 
 ## Replace personal details
 
@@ -110,13 +107,14 @@ Submissions are stored in **Contact Submissions** in admin and emailed to you.
 2. Create Dokploy application from Docker Compose
 3. Set environment variables from `.env.example`
 4. Attach persistent volumes for `postgres_data` and `media_data`
-5. Deploy and run seed once:
+5. Set `PAYLOAD_SECRET`, `POSTGRES_PASSWORD`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the environment. Do not rely on the local Postgres default. If a CARTO key was previously committed, revoke it and set a new `NEXT_PUBLIC_CARTO_API_KEY`, or leave it empty to use OpenStreetMap.
+6. Deploy and run seed once:
 
 ```bash
 npm run seed
 ```
 
-6. Point domain through Cloudflare (optional) and set `NEXT_PUBLIC_SITE_URL`
+7. Point domain through Cloudflare (optional) and set `NEXT_PUBLIC_SITE_URL`
 
 ## Content management
 

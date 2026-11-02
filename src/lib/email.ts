@@ -1,5 +1,9 @@
 import nodemailer from 'nodemailer'
 
+function headerSafe(value: string) {
+  return value.replace(/[\r\n]+/g, ' ').trim()
+}
+
 type ContactEmailInput = {
   name: string
   company?: string
@@ -14,9 +18,9 @@ export async function sendContactNotification(input: ContactEmailInput) {
   const user = process.env.SMTP_USER
   const pass = process.env.SMTP_PASS
   const from = process.env.SMTP_FROM || user
-  const to = process.env.CONTACT_NOTIFY_EMAIL || 'iyazbrhm@gmail.com'
+  const to = process.env.CONTACT_NOTIFY_EMAIL
 
-  if (!host || !user || !pass || !from) {
+  if (!host || !user || !pass || !from || !to) {
     console.warn('SMTP not configured; skipping contact email notification.')
     return
   }
@@ -28,11 +32,13 @@ export async function sendContactNotification(input: ContactEmailInput) {
     auth: { user, pass },
   })
 
+  const name = headerSafe(input.name)
+  const email = headerSafe(input.email)
   const lines = [
-    `Name: ${input.name}`,
-    `Company: ${input.company || '—'}`,
-    `Email: ${input.email}`,
-    `Role / opportunity: ${input.roleOpportunity || '—'}`,
+    `Name: ${name}`,
+    `Company: ${headerSafe(input.company || '') || '—'}`,
+    `Email: ${email}`,
+    `Role / opportunity: ${headerSafe(input.roleOpportunity || '') || '—'}`,
     '',
     input.message,
   ]
@@ -40,8 +46,8 @@ export async function sendContactNotification(input: ContactEmailInput) {
   await transporter.sendMail({
     from,
     to,
-    replyTo: input.email,
-    subject: `Resume site inquiry from ${input.name}`,
+    replyTo: email,
+    subject: `Resume site inquiry from ${name}`,
     text: lines.join('\n'),
   })
 }

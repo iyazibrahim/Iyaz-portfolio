@@ -1,6 +1,14 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
+const securityHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'Strict-Transport-Security', value: 'max-age=15552000; includeSubDomains' },
+]
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   images: {
@@ -10,16 +18,14 @@ const nextConfig: NextConfig = {
     // (unoptimized) avoids the /_next/image round-trip and is fine for a
     // low-traffic portfolio. Media files are already reasonably sized.
     unoptimized: true,
-    remotePatterns: [
+  },
+  async headers() {
+    return [
       {
-        protocol: 'http',
-        hostname: 'localhost',
+        source: '/:path*',
+        headers: securityHeaders,
       },
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
+    ]
   },
 }
 

@@ -14,14 +14,19 @@ async function seed() {
   })
 
   if (existingUsers.totalDocs === 0) {
-    await payload.create({
-      collection: 'users',
-      data: {
-        email: process.env.ADMIN_EMAIL || 'iyazbrhm@gmail.com',
-        password: process.env.ADMIN_PASSWORD || 'ChangeMe123!',
-      },
-    })
-    console.log('Admin user created.')
+    const email = process.env.ADMIN_EMAIL
+    const password = process.env.ADMIN_PASSWORD
+    if (!email || !password) {
+      console.warn(
+        'No admin user created. Set ADMIN_EMAIL and ADMIN_PASSWORD, then run seed again.',
+      )
+    } else {
+      await payload.create({
+        collection: 'users',
+        data: { email, password },
+      })
+      console.log('Admin user created.')
+    }
   }
 
   await payload.updateGlobal({

@@ -1,3 +1,5 @@
+import { jsonLdScript } from '@/lib/json-ld'
+
 type PersonJsonLdProps = {
   name: string
   roleLine: string
@@ -44,7 +46,7 @@ export function PersonJsonLd({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(schema) }}
     />
   )
 }

@@ -4,7 +4,8 @@ export const Media: CollectionConfig = {
   slug: 'media',
   upload: {
     staticDir: 'media',
-    mimeTypes: ['image/*', 'application/pdf'],
+    // image/* includes SVG, which is served from this origin and can run script.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'],
   },
   // File downloads (/api/media/file/...) use this same `read` access.
   // Public portfolio assets must be readable without login.

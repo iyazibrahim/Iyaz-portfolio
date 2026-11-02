@@ -22,20 +22,36 @@ type PenangLocationMapProps = {
   locations: MapLocation[]
 }
 
-const CARTO_KEY =
-  process.env.NEXT_PUBLIC_CARTO_API_KEY || 'cb1_4b9i_1_666873e079f6ee8e8d1f9d94'
+const CARTO_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY
+
+const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
 function cartoRaster(style: string) {
-  return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`
+  return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_KEY || '')}`
 }
 
-const TILE_LAYERS = {
-  light: cartoRaster('voyager'),
-  dark: cartoRaster('dark_all'),
-}
+const TILE_LAYERS = CARTO_KEY
+  ? {
+      light: cartoRaster('voyager'),
+      dark: cartoRaster('dark_all'),
+    }
+  : {
+      light: OSM_TILES,
+      dark: OSM_TILES,
+    }
 
-const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+const TILE_ATTRIBUTION = CARTO_KEY
+  ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
 
 function createPin(active: boolean) {
   const size = active ? 20 : 14
@@ -79,7 +95,7 @@ export function PenangLocationMap({ locations }: PenangLocationMapProps) {
         icon: createPin(index === 0),
       }).addTo(map)
       marker.bindPopup(
-        `<span class="penang-popup__name">${location.name}</span><span class="penang-popup__type">${location.type}</span>`,
+        `<span class="penang-popup__name">${escapeHtml(location.name)}</span><span class="penang-popup__type">${escapeHtml(location.type)}</span>`,
       )
       marker.on('click', () => setActiveIndex(index))
       return marker

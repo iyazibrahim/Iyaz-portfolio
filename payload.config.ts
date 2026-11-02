@@ -22,6 +22,24 @@ import { migrations } from './src/migrations'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const siteURL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
+
+function allowedOrigins() {
+  return Array.from(new Set([siteURL, 'http://localhost:3000', 'http://127.0.0.1:3000']))
+}
+
+function payloadSecret() {
+  const secret = process.env.PAYLOAD_SECRET
+  if (secret) return secret
+  // `next build` evaluates this file before the runtime secret is present.
+  // An empty value is rejected when Payload initializes, so it cannot sign sessions.
+  const building =
+    process.env.NEXT_PHASE === 'phase-production-build' ||
+    process.env.npm_lifecycle_event === 'build'
+  if (building) return ''
+  throw new Error('PAYLOAD_SECRET must be set to a long random string before starting the server.')
+}
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -44,7 +62,13 @@ export default buildConfig({
   ],
   globals: [SiteSettings],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: payloadSecret(),
+  serverURL: siteURL,
+  cors: allowedOrigins(),
+  csrf: allowedOrigins(),
+  graphQL: {
+    disable: true,
+  },
   typescript: {
     outputFile: path.resolve(dirname, 'src/payload-types.ts'),
   },

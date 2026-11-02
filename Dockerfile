@@ -3,9 +3,8 @@ WORKDIR /app
 
 FROM base AS deps
 COPY package.json package-lock.json* ./
-# Prefer a reproducible install; fall back to npm install if the lockfile
-# is out of sync so deployments never hard-fail on lockfile drift.
-RUN npm ci || (echo "Lockfile out of sync, running npm install" && npm install)
+# Fail the image build if the lockfile does not match package.json.
+RUN npm ci
 
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
