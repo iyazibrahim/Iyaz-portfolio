@@ -1,7 +1,7 @@
 'use client'
 
 import { Github, Linkedin, Mail, MapPin } from 'lucide-react'
-import { FormEvent, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 
 import { Reveal } from '@/components/Reveal'
 import { SectionHeader } from '@/components/SectionHeader'
@@ -15,16 +15,21 @@ type ContactProps = {
 }
 
 export function ContactForm({ email, linkedin, github, location, resumeUrl }: ContactProps) {
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [error, setError] = useState('')
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  function closeConfirmation() {
+    dialogRef.current?.close()
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const form = event.currentTarget
     setStatus('loading')
     setError('')
 
-    const formData = new FormData(event.currentTarget)
-    const payload = Object.fromEntries(formData.entries())
+    const payload = Object.fromEntries(new FormData(form).entries())
 
     try {
       const response = await fetch('/api/contact', {
@@ -34,12 +39,14 @@ export function ContactForm({ email, linkedin, github, location, resumeUrl }: Co
       })
 
       if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || 'Unable to send message.')
+        const data = (await response.json().catch(() => null)) as { error?: string } | null
+        throw new Error(data?.error || 'Unable to send message.')
       }
 
-      event.currentTarget.reset()
-      setStatus('success')
+      form.reset()
+      setStatus('idle')
+      const dialog = dialogRef.current
+      if (dialog && !dialog.open) dialog.showModal()
     } catch (submitError) {
       setStatus('error')
       setError(submitError instanceof Error ? submitError.message : 'Unable to send message.')
@@ -128,11 +135,6 @@ export function ContactForm({ email, linkedin, github, location, resumeUrl }: Co
                 {status === 'loading' ? 'Sending…' : 'Send message'}
               </button>
 
-              {status === 'success' ? (
-                <p className="mt-4 text-sm text-accent" role="status">
-                  Message sent. Thank you — I&apos;ll get back to you soon.
-                </p>
-              ) : null}
               {status === 'error' ? (
                 <p className="mt-4 text-sm text-red-500" role="alert">
                   {error}
@@ -142,6 +144,21 @@ export function ContactForm({ email, linkedin, github, location, resumeUrl }: Co
           </Reveal>
         </div>
       </div>
+
+      <dialog
+        ref={dialogRef}
+        className="contact-dialog"
+        aria-labelledby="contact-sent-title"
+        onClick={(event) => {
+          if (event.target === dialogRef.current) closeConfirmation()
+        }}
+      >
+        <h3 id="contact-sent-title">Submission received</h3>
+        <p>Your submission is done. Iyaz will read it and reply within 7–14 days.</p>
+        <button type="button" className="btn-primary" onClick={closeConfirmation}>
+          Close
+        </button>
+      </dialog>
     </section>
   )
 }

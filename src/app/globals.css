@@ -316,6 +316,37 @@ h4 {
   border-color: var(--color-fg);
 }
 
+.contact-dialog {
+  margin: auto;
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  color: var(--color-fg);
+  box-shadow: 0 24px 64px var(--color-shadow);
+}
+
+.contact-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.contact-dialog h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+.contact-dialog p {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.contact-dialog .btn-primary {
+  margin-top: 1.5rem;
+  width: 100%;
+}
+
 .carousel-track {
   display: flex;
   gap: 1rem;
