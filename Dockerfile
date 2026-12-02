@@ -2,7 +2,9 @@ FROM node:22-alpine AS base
 WORKDIR /app
 
 FROM base AS deps
-COPY package.json package-lock.json* ./
+# .npmrc sets legacy-peer-deps. The lockfile was written with that flag, so
+# npm ci fails with missing peer entries when this file is not present.
+COPY package.json package-lock.json* .npmrc ./
 # Fail the image build if the lockfile does not match package.json.
 RUN npm ci
 

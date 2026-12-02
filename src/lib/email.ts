@@ -12,13 +12,18 @@ type ContactEmailInput = {
   message: string
 }
 
+function envValue(name: string) {
+  return process.env[name]?.trim() || ''
+}
+
 export async function sendContactNotification(input: ContactEmailInput) {
-  const host = process.env.SMTP_HOST
-  const port = Number(process.env.SMTP_PORT || 587)
-  const user = process.env.SMTP_USER
-  const pass = process.env.SMTP_PASS
-  const from = process.env.SMTP_FROM || user
-  const to = process.env.CONTACT_NOTIFY_EMAIL
+  const host = envValue('SMTP_HOST')
+  const port = Number(envValue('SMTP_PORT') || 587)
+  const user = envValue('SMTP_USER')
+  // Google displays app passwords as "xxxx xxxx xxxx xxxx". The spaces are not part of the secret.
+  const pass = envValue('SMTP_PASS').replace(/\s+/g, '')
+  const from = envValue('SMTP_FROM') || user
+  const to = envValue('CONTACT_NOTIFY_EMAIL')
 
   if (!host || !user || !pass || !from || !to) {
     console.warn('SMTP not configured; skipping contact email notification.')

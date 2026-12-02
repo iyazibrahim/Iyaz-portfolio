@@ -91,13 +91,15 @@ Draft posts stay hidden from the public site until published.
 Set in `.env` or Dokploy environment:
 
 ```env
-SMTP_HOST=smtp.example.com
+SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=you@example.com
-SMTP_PASS=your-app-password
-SMTP_FROM=you@example.com
-CONTACT_NOTIFY_EMAIL=you@example.com
+SMTP_USER=you@gmail.com
+SMTP_PASS=abcdefghijklmnop
+SMTP_FROM=you@gmail.com
+CONTACT_NOTIFY_EMAIL=you@gmail.com
 ```
+
+For Gmail, `SMTP_USER` and `SMTP_FROM` must be the full address that created the App Password. Paste the 16-character password with the spaces removed. A normal Gmail password is rejected.
 
 Submissions are stored in **Contact Submissions** in admin and emailed to you.
 

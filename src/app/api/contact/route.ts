@@ -89,13 +89,20 @@ export async function POST(request: Request) {
       },
     })
 
-    await sendContactNotification({
-      name,
-      company,
-      email,
-      roleOpportunity,
-      message,
-    })
+    try {
+      await sendContactNotification({
+        name,
+        company,
+        email,
+        roleOpportunity,
+        message,
+      })
+    } catch (emailError) {
+      console.error(
+        'Contact email failed:',
+        emailError instanceof Error ? emailError.message : 'unknown',
+      )
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {
